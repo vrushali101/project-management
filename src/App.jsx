@@ -7,10 +7,27 @@ function App() {
   const [projectState, setProjectState] = useState({
     selectedProjectId: undefined,
     projects: [],
+    tasks: [],
   });
+
+  function handleAddTask(text) {
+    setProjectState((prevState) => {
+      const taskId = Math.random();
+      const newTask = {
+        text : text,
+        projectId : prevState.selectedProjectId,
+        id : taskId,
+      };
+      return {
+        ...prevState,
+        tasks: [newTask,...prevState.tasks],
+      };
+    });
+  }
+  function handleDeleteTask() {}
   // undefine means nothing
   //null means adding new project
-  function handleCancelAddProject(){
+  function handleCancelAddProject() {
     setProjectState((prevState) => {
       return {
         ...prevState,
@@ -18,20 +35,22 @@ function App() {
       };
     });
   }
-  function handleDeleteProject(){
-    setProjectState((prevState)=>{
-      return{
+  function handleDeleteProject() {
+    setProjectState((prevState) => {
+      return {
         ...prevState,
-        selectedProjectId:undefined,
-        projects:prevState.projects.filter((project)=>project.id!==selectedProject.id)
+        selectedProjectId: undefined,
+        projects: prevState.projects.filter(
+          (project) => project.id !== selectedProject.id
+        ),
       };
     });
   }
-  function handleSelectProject(id){
-    setProjectState((prevState)=>{
-      return{
+  function handleSelectProject(id) {
+    setProjectState((prevState) => {
+      return {
         ...prevState,
-        selectedProjectId:id
+        selectedProjectId: id,
       };
     });
   }
@@ -61,10 +80,22 @@ function App() {
 
   //console.log(projectState);
 
-  const selectedProject=projectState.projects.find(project=>project.id===projectState.selectedProjectId);
-  let content= <SelectedProject project={selectedProject} onDelete={handleDeleteProject}/>;
+  const selectedProject = projectState.projects.find(
+    (project) => project.id === projectState.selectedProjectId
+  );
+  let content = (
+    <SelectedProject
+      project={selectedProject}
+      onDelete={handleDeleteProject}
+      onAddTask={handleAddTask}
+      onDeleteTask={handleDeleteTask}
+      tasks={projectState.tasks}
+    />
+  );
   if (projectState.selectedProjectId === null) {
-    content = <NewProject onAdd={handleAddProject} onCancel={handleCancelAddProject} />;
+    content = (
+      <NewProject onAdd={handleAddProject} onCancel={handleCancelAddProject} />
+    );
   } else if (projectState.selectedProjectId === undefined) {
     content = <NoProjectSelected onStartAddProject={handleStartAddProject} />;
   }
